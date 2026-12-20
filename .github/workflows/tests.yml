@@ -1,0 +1,41 @@
+name: Source tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  synthetic-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node tests/engine.test.cjs
+      - run: python3 tests/profile_test.py
+      - run: node tests/ui.test.cjs
+      - run: sh extensions/test.sh
+  android-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+          cache-provider: basic
+      - name: Generate synthetic patch profile
+        run: python3 tools/create_build_fixture.py
+      - name: Build Android debug APK
+        run: gradle --no-daemon :app:assembleDebug -PmekitPayload=local/build-fixture/payload.js
+      - name: Verify debug APK signature
+        run: '"$ANDROID_HOME/build-tools/34.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk'

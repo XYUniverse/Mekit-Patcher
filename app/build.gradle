@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: GPL-3.0-only
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.mekit.patcher'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.mekit.patcher'
+        minSdk 26
+        targetSdk 32
+        versionCode 5
+        versionName '1.2.1'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // Never embed or commit the maintainer's signing key. Android Studio's
+    // "Generate Signed Bundle / APK" dialog can sign a release locally.
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-source'
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+    sourceSets {
+        main.assets.srcDir(layout.buildDirectory.dir('generated/localPayload'))
+    }
+}
+
+// A reviewed, user-supplied profile is a mandatory build input, not something
+// this repository downloads or distributes automatically.
+def payloadFile = providers.gradleProperty('mekitPayload')
+    .map { rootProject.file(it) }
+    .orElse(rootProject.file('local/payload.js'))
+tasks.register('prepareLocalPayload', Copy) {
+    from(payloadFile)
+    into(layout.buildDirectory.dir('generated/localPayload'))
+    rename { 'payload.js' }
+    doFirst {
+        if (!payloadFile.get().isFile()) {
+            throw new GradleException('Missing local/payload.js. Read patches/README.md and run tools/import_payload.py first.')
+        }
+    }
+}
+// A Copy task with a missing input may be marked NO-SOURCE before doFirst;
+// check the file explicitly in an independent guard task.
+tasks.register('requireLocalPayload') {
+    doLast {
+        if (!payloadFile.get().isFile()) {
+            throw new GradleException('Missing local/payload.js. Read patches/README.md and run tools/import_payload.py first.')
+        }
+    }
+}
+tasks.named('prepareLocalPayload').configure { dependsOn 'requireLocalPayload' }
+tasks.named('preBuild').configure { dependsOn 'prepareLocalPayload' }

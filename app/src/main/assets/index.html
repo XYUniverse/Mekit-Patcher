@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only; Copyright (c) 2026 XYUniverse --><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mekit Patcher</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;color:#edf5f3;background:#10191d}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body{margin:0}main{max-width:640px;margin:auto;padding:25px 20px 32px}.top{display:flex;align-items:center;gap:13px;margin:3px 0 28px}.logo{width:56px;height:56px;border-radius:15px;flex:none}h1{font-size:23px;line-height:1.2;margin:0;letter-spacing:-.5px}.sub{font-size:12px;color:#9db3b2;margin-top:5px}
+h2{font-size:16px;letter-spacing:.1px;margin:0 0 8px}section{background:#19262b;padding:19px;border-radius:18px;margin:0 0 14px;border:1px solid #2c4043}
+.caption{font-size:13px;line-height:1.55;color:#9db2b2;margin:5px 0 15px}.field{min-height:64px;display:flex;align-items:center;padding:12px;gap:12px;border-radius:11px;background:#101c21;border:1px solid #34494b;overflow-wrap:anywhere;margin-bottom:12px}.field span{font-size:13px;font-weight:600;color:#d9e9e6}.file-icon{width:32px;height:40px;display:grid;place-items:center;border:1px solid #65a69a;border-radius:7px;font-size:11px;font-weight:700;color:#a1edcf;flex:none}
+button,.choose{width:100%;display:block;border:0;border-radius:12px;min-height:48px;padding:13px;text-align:center;background:#63d3b2;color:#102d2a;font-size:15px;font-weight:700;cursor:pointer}.choose{background:#263d40;color:#a3f0d3;border:1px solid #3f6462}button:disabled,.disabled{opacity:.40;pointer-events:none}#export{background:#233f46;color:#b9e9f4;border:1px solid #3e6771;margin-top:10px}#progress{width:100%;height:6px;border:0;border-radius:9px;appearance:none;background:#30444a;overflow:hidden;margin:14px 0}#progress::-webkit-progress-bar{background:#30444a}#progress::-webkit-progress-value{background:#66d9b7}#status{font-size:13px;font-weight:600;color:#91decb;margin:6px 0;line-height:1.5}#log{font-family:monospace;font-size:11px;background:#101c21;color:#b9cdcb;border:1px solid #2c4043;border-radius:10px;padding:11px;min-height:55px;max-height:170px;overflow:auto;line-height:1.65;white-space:pre-wrap;margin-top:8px;word-break:break-word}.note{font-size:12px;color:#d8c38d;background:#2a2720;border:1px solid #413b2c;padding:12px;border-radius:11px;line-height:1.55;margin-top:12px}footer{font-size:11px;color:#82999a;text-align:center;padding:10px}input[type=file]{display:none}.err{color:#ff8585!important}.chip{font-size:11px;font-weight:600;color:#90e5c8;background:#243d3d;padding:5px 9px;border-radius:8px;margin-left:auto;white-space:nowrap}
+
+.top .chip{margin-left:0}.top .titlegroup{flex:1;min-width:0}.gear{background:#253c40;color:#a3f0d3;border:1px solid #3f6462;width:44px;min-height:44px;padding:9px;display:grid;place-items:center;flex:none;margin-left:auto}.gear svg{width:24px;height:24px;display:block}.setting{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid #34494b;font-size:14px;font-weight:600}.setting:first-child{border-top:0;padding-top:0}.setting label{flex:1;line-height:1.4}.setting select{max-width:57%;font:inherit;color:#edf5f3;background:#101c21;border:1px solid #3f6462;border-radius:9px;padding:10px}.switch{appearance:none;width:46px;height:26px;background:#34494b;border-radius:20px;position:relative;flex:none;margin:0;cursor:pointer;border:1px solid #4b6566}.switch:after{content:'';position:absolute;width:18px;height:18px;top:3px;left:3px;background:#edf5f3;border-radius:50%;transition:transform .12s}.switch:checked{background:#40977f;border-color:#63d3b2}.switch:checked:after{transform:translateX(20px)}.setting-note{margin:0 0 2px} [hidden]{display:none!important}
+</style></head><body><main>
+<header class="top"><img class="logo" src="patcher-icon.png" alt=""><div class="titlegroup"><h1>Mekit Patcher</h1><div class="sub">Android · V1.2.1</div></div><div class="chip">1.5.9</div><button class="gear" id="settingsButton" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l.6 3.1 1.8 1 3-1 2 3.5-2.3 2.1v2.2l2.3 2.1-2 3.5-3-1-1.8 1-.6 3.1h-4l-.6-3.1-1.8-1-3 1-2-3.5 2.3-2.1v-2.2L2.4 8.6l2-3.5 3 1 1.8-1z"/></svg></button></header>
+<section id="settings" hidden>
+<div class="setting"><label for="language" data-i18n="language">Language</label><select id="language"><option value="en">English</option><option value="ru">Русский</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option></select></div>
+</section>
+<section><h2 data-i18n="original">Original APK</h2><p class="caption" data-i18n="originalNote"></p><div class="field"><div class="file-icon">APK</div><span id="filename"></span></div><label class="choose" id="choose" for="file" data-i18n="choose">Choose original APK</label><input type="file" id="file" accept=".apk,application/vnd.android.package-archive,application/octet-stream"></section>
+<section><h2 data-i18n="build">Build Mekit 1.5.9</h2><p class="caption" data-i18n="buildNote"></p><button id="patch" data-i18n="patch" disabled>Apply patch</button><progress id="progress" value="0" max="100"></progress><div id="status"></div><div id="log"></div><button id="export" data-i18n="export" disabled>Export Mekit APK</button><div class="note" data-i18n="note"></div></section>
+<footer>XYUniverse · Mekit Patcher · <span data-i18n="offline">Offline</span></footer></main>
+<script src="i18n.js"></script><script src="payload.js"></script><script src="engine.js"></script><script>
+const $=id=>document.getElementById(id),I=PatcherI18n,t=(k,...a)=>I.t(k,...a);
+let busy=false,exportBusy=false,selected=null,ready=false,result=null,lastStatus=['waiting',false],emptyLog=true;
+function line(s){if(emptyLog){$('log').textContent='';emptyLog=false}$('log').textContent+=s+'\n';$('log').scrollTop=$('log').scrollHeight}
+function status(k,error=false,...args){lastStatus=[k,error,...args];$('status').textContent=t(k,...args);$('status').classList.toggle('err',error)}
+function updateFile(){$('filename').textContent=selected?selected.name+' · '+(selected.size/1048576).toFixed(2)+' MiB':t('noFile')}
+function render(){document.documentElement.lang=I.language;document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$('settingsButton').setAttribute('aria-label',t('settings'));$('settingsButton').title=t('settings');$('language').value=I.language;updateFile();status(...lastStatus);if(emptyLog)$('log').textContent=t('logEmpty')}
+function controls(){$('patch').disabled=!selected||busy||exportBusy;$('export').disabled=!ready||busy||exportBusy;$('choose').classList.toggle('disabled',busy||exportBusy);$('file').disabled=busy||exportBusy;$('settingsButton').disabled=busy||exportBusy;$('language').disabled=busy||exportBusy}
+function settings(show){$('settings').hidden=!show;$('settingsButton').setAttribute('aria-expanded',String(show))}
+$('settingsButton').onclick=()=>settings($('settings').hidden);
+$('language').onchange=()=>{I.setLanguage($('language').value);render()};
+$('file').onchange=()=>{selected=$('file').files[0]||null;ready=false;result=null;updateFile();controls();$('progress').value=0;emptyLog=true;$('log').textContent=t('logEmpty');status(selected?'selected':'waiting')};
+function b64(bytes){let s='';for(let j=0;j<bytes.length;j+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(j,j+8192));return btoa(s)}
+$('patch').onclick=async()=>{if(!selected||busy||exportBusy)return;busy=true;ready=false;result=null;controls();emptyLog=true;$('log').textContent='';$('progress').value=4;status('processing');try{
+ if(selected.size>30*1048576)throw Error(t('wrongSize'));
+ let bytes=new Uint8Array(await selected.arrayBuffer());let count=0;
+ result=await MekitEngine.patchAPK(bytes,s=>{line(s);$('progress').value=Math.min(90,10+count++*7)});
+ if(globalThis.Native){Native.beginOutput();for(let i=0;i<result.length;i+=65536){Native.writeOutput(b64(result.subarray(i,i+65536)));if(i%(65536*12)===0){$('progress').value=91+Math.min(8,8*i/result.length);await new Promise(r=>setTimeout(r,0))}}Native.finishOutput()}
+ ready=true;$('progress').value=100;status('success');line(t('size',(result.length/1048576).toFixed(2)));
+ }catch(e){status('failed',true,e.message||e);line(String(e));$('progress').value=0}
+ finally{busy=false;controls()}
+};
+$('export').onclick=()=>{if(!ready||exportBusy||busy)return;try{
+ if(globalThis.Native){exportBusy=true;controls();status('exporting');Native.exportOutput()}
+ else{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([result],{type:'application/vnd.android.package-archive'}));a.download='Mekit-1.5.9-patched.apk';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);status('exported')}
+ }catch(e){exportBusy=false;controls();status('exportError',true,e.message)}
+};
+window.onNativeResult=(key)=>{
+ if(!Object.hasOwn(I.rows,key))return;
+ exportBusy=false;
+ const err=['exportFailed'].includes(key);
+ status(key,err);line(t(key));controls()
+};
+window.onExportPath=path=>line(String(path));
+document.addEventListener('copy',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+render();controls();
+</script></body></html>

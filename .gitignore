@@ -1,0 +1,32 @@
+# Build and local IDE state
+.gradle/
+**/build/
+.idea/
+*.iml
+local.properties
+.DS_Store
+__pycache__/
+*.pyc
+# Private patch inputs and generated files
+/local/
+**/payload.js
+*.apk
+*.apkm
+*.aab
+*.xapk
+*.dex
+*.so
+# Never commit signing material or credentials
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.pkcs8
+*PRIVATE*
+*PASSWORD*
+keystore.properties
+signing.properties
+.env
+.env.*
